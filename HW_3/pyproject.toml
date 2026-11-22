@@ -1,0 +1,23 @@
+[project]
+name = "hw-3"
+version = "0.1.0"
+description = "HW3: data versioning and a reproducible sales pipeline with DVC"
+readme = "README.md"
+authors = [
+    { name = "LmaoTheRofl", email = "Zharkov.nik04@mail.ru" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "dvc>=3.67.1",
+    "ruff>=0.17.6",
+]
+
+[project.scripts]
+hw-3 = "hw_3:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+cache-dir = ".uv-cache"

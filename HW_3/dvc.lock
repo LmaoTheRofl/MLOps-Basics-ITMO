@@ -1,0 +1,110 @@
+schema: '2.0'
+stages:
+  generate:
+    cmd: uv run --locked python -m hw_3.generate
+    deps:
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: pyproject.toml
+      hash: md5
+      md5: f7265c1ee4da8d2c21090138b9085386
+      size: 460
+    - path: src/hw_3/__init__.py
+      hash: md5
+      md5: b2baeb920551e70dac6eb16394095b7d
+      size: 433
+    - path: src/hw_3/common.py
+      hash: md5
+      md5: 9eff7b8af9535e7bbbe8db4be2fbad56
+      size: 2279
+    - path: src/hw_3/generate.py
+      hash: md5
+      md5: e11ecbc49a298c19724eeb7229148707
+      size: 783
+    - path: uv.lock
+      hash: md5
+      md5: cd722a10c015c9cbed03c06b45c96b6b
+      size: 455599
+    params:
+      params.json:
+        n_orders: 100
+        seed: 42
+    outs:
+    - path: data/raw.csv
+      hash: md5
+      md5: 8712fbe87c3590cfdd7ba18c33fde434
+      size: 922
+  calculate:
+    cmd: uv run --locked python -m hw_3.calculate
+    deps:
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: data/raw.csv
+      hash: md5
+      md5: 8712fbe87c3590cfdd7ba18c33fde434
+      size: 922
+    - path: pyproject.toml
+      hash: md5
+      md5: f7265c1ee4da8d2c21090138b9085386
+      size: 460
+    - path: src/hw_3/__init__.py
+      hash: md5
+      md5: b2baeb920551e70dac6eb16394095b7d
+      size: 433
+    - path: src/hw_3/calculate.py
+      hash: md5
+      md5: b8110a20e2efd4b9ceeaea0e11e5925d
+      size: 453
+    - path: src/hw_3/common.py
+      hash: md5
+      md5: 9eff7b8af9535e7bbbe8db4be2fbad56
+      size: 2279
+    - path: uv.lock
+      hash: md5
+      md5: cd722a10c015c9cbed03c06b45c96b6b
+      size: 455599
+    outs:
+    - path: data/processed.csv
+      hash: md5
+      md5: fb16d95d4b027f7c58f116a2d3be19d3
+      size: 1381
+  summarize:
+    cmd: uv run --locked python -m hw_3.summarize
+    deps:
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: data/processed.csv
+      hash: md5
+      md5: fb16d95d4b027f7c58f116a2d3be19d3
+      size: 1381
+    - path: pyproject.toml
+      hash: md5
+      md5: f7265c1ee4da8d2c21090138b9085386
+      size: 460
+    - path: src/hw_3/__init__.py
+      hash: md5
+      md5: b2baeb920551e70dac6eb16394095b7d
+      size: 433
+    - path: src/hw_3/common.py
+      hash: md5
+      md5: 9eff7b8af9535e7bbbe8db4be2fbad56
+      size: 2279
+    - path: src/hw_3/summarize.py
+      hash: md5
+      md5: 89386404e81a3e7522a3834c20a1ac94
+      size: 780
+    - path: uv.lock
+      hash: md5
+      md5: cd722a10c015c9cbed03c06b45c96b6b
+      size: 455599
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 8ed737a6ed5637368dc927bbca1b9eb9
+      size: 99

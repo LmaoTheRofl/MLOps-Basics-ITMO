@@ -1,0 +1,42 @@
+stages:
+  generate:
+    cmd: uv run --locked python -m hw_3.generate
+    deps:
+      - src/hw_3/__init__.py
+      - src/hw_3/common.py
+      - src/hw_3/generate.py
+      - pyproject.toml
+      - uv.lock
+      - .python-version
+    params:
+      - params.json:
+          - seed
+          - n_orders
+    outs:
+      - data/raw.csv
+
+  calculate:
+    cmd: uv run --locked python -m hw_3.calculate
+    deps:
+      - src/hw_3/__init__.py
+      - src/hw_3/common.py
+      - src/hw_3/calculate.py
+      - pyproject.toml
+      - uv.lock
+      - .python-version
+      - data/raw.csv
+    outs:
+      - data/processed.csv
+
+  summarize:
+    cmd: uv run --locked python -m hw_3.summarize
+    deps:
+      - src/hw_3/__init__.py
+      - src/hw_3/common.py
+      - src/hw_3/summarize.py
+      - pyproject.toml
+      - uv.lock
+      - .python-version
+      - data/processed.csv
+    metrics:
+      - reports/metrics.json
