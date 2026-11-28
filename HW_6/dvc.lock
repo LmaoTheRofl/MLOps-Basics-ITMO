@@ -1,0 +1,102 @@
+schema: '2.0'
+stages:
+  orders:
+    cmd: python orders.py
+    deps:
+    - path: ../HW_4/src/hw_4/sales.py
+      hash: md5
+      md5: 59a49bc3d937176c3afca40125a969e5
+      size: 2460
+    - path: orders.py
+      hash: md5
+      md5: ec2308040ef39fbea85c009854f358b3
+      size: 178
+    params:
+      params.yaml:
+        seed: 42
+    outs:
+    - path: data/orders.csv
+      hash: md5
+      md5: fb16d95d4b027f7c58f116a2d3be19d3
+      size: 1381
+  train:
+    cmd: python fit.py
+    deps:
+    - path: ../HW_4/src/hw_4/log.py
+      hash: md5
+      md5: 7afafb8260ccc500fc5e86dfaf2f5113
+      size: 969
+    - path: ../HW_4/src/hw_4/sales.py
+      hash: md5
+      md5: 59a49bc3d937176c3afca40125a969e5
+      size: 2460
+    - path: ../HW_5/src/hw_5/track.py
+      hash: md5
+      md5: 6bf0ba01ad95a177f269fade52ff658e
+      size: 2281
+    - path: data/orders.csv
+      hash: md5
+      md5: fb16d95d4b027f7c58f116a2d3be19d3
+      size: 1381
+    - path: fit.py
+      hash: md5
+      md5: 62c12ba46e58aadf12a81b41d0c65cb7
+      size: 737
+    - path: uv.lock
+      hash: md5
+      md5: 6aba4868e24c7c8e4f5b2fc5511eb3dc
+      size: 253647
+    params:
+      params.yaml:
+        batch_size: 16
+        epochs: 100
+        lr: 0.02
+        seed: 42
+        width: 24
+    outs:
+    - path: results/curve.csv
+      hash: md5
+      md5: 62eee935c3d7ac065e13a74c1eb1ed45
+      size: 2129
+    - path: results/metrics.json
+      hash: md5
+      md5: d943cdc8142cc24e2e0db9f05d7c5a8f
+      size: 89
+  profile:
+    cmd: python measure.py
+    deps:
+    - path: ../HW_4/src/hw_4/sales.py
+      hash: md5
+      md5: 59a49bc3d937176c3afca40125a969e5
+      size: 2460
+    - path: data/orders.csv
+      hash: md5
+      md5: fb16d95d4b027f7c58f116a2d3be19d3
+      size: 1381
+    - path: measure.py
+      hash: md5
+      md5: 822bd43898c875ddcf9bf39c005a1dc0
+      size: 1806
+    - path: uv.lock
+      hash: md5
+      md5: 6aba4868e24c7c8e4f5b2fc5511eb3dc
+      size: 253647
+    params:
+      params.yaml:
+        batch_size: 16
+        lr: 0.02
+        seed: 42
+        width: 24
+    outs:
+    - path: results/profile.json
+      hash: md5
+      md5: 7ba89bb27dddd8c7643f789ba279f958
+      size: 154
+    - path: results/profile.txt
+      hash: md5
+      md5: 89eea801268335afabf2f8356a5f7a4a
+      size: 2749
+    - path: results/trace.json
+      hash: md5
+      md5: 7a06b6261c882f4250962b9250db2750
+      size: 1032687

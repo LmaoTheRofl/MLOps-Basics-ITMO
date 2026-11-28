@@ -1,0 +1,14 @@
+.venv/
+.uv-cache/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+.coverage*
+reports/runs.jsonl
+data/
+results/
+*.db*
+mlruns/
+mlartifacts/
+reports/
+dvc_plots/

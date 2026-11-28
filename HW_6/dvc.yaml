@@ -1,0 +1,31 @@
+stages:
+  orders:
+    cmd: python orders.py
+    deps: [orders.py, ../HW_4/src/hw_4/sales.py]
+    params: [seed]
+    outs: [data/orders.csv]
+
+  train:
+    cmd: python fit.py
+    deps:
+      - fit.py
+      - data/orders.csv
+      - ../HW_4/src/hw_4/sales.py
+      - ../HW_4/src/hw_4/log.py
+      - ../HW_5/src/hw_5/track.py
+      - uv.lock
+    params: [seed, width, lr, epochs, batch_size]
+    metrics:
+      - results/metrics.json
+    plots:
+      - results/curve.csv:
+          x: step
+          y: rmse
+
+  profile:
+    cmd: python measure.py
+    deps: [measure.py, data/orders.csv, ../HW_4/src/hw_4/sales.py, uv.lock]
+    params: [seed, width, lr, batch_size]
+    outs: [results/profile.txt, results/trace.json]
+    metrics:
+      - results/profile.json

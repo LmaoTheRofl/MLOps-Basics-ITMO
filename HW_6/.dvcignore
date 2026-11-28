@@ -1,0 +1,6 @@
+# Local environment
+.venv/
+.uv-cache/
+mlruns/
+mlartifacts/
+*.db*
