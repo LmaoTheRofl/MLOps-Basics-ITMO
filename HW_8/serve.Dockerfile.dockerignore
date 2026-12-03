@@ -1,0 +1,8 @@
+**
+!HW_8/
+HW_8/*
+!HW_8/pyproject.toml
+!HW_8/README.md
+!HW_8/uv.lock
+!HW_8/src/
+**/__pycache__

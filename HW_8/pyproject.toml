@@ -1,0 +1,29 @@
+[project]
+name = "hw-8"
+version = "0.1.0"
+description = "Sales inference API"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn",
+    "onnxruntime>=1.20",
+    "numpy>=2",
+]
+
+[dependency-groups]
+dev = ["ruff", "pytest", "httpx"]
+train = ["hw-4", "hw-7"]
+
+[tool.uv]
+default-groups = ["dev", "train"]
+cache-dir = ".uv-cache"
+link-mode = "copy"
+
+[tool.uv.sources]
+hw-4 = { path = "../HW_4" }
+hw-7 = { path = "../HW_7" }
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
