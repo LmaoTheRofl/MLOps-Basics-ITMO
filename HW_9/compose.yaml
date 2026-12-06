@@ -1,0 +1,32 @@
+name: orders
+services:
+  train:
+    build:
+      context: ..
+      dockerfile: HW_8/train.Dockerfile
+      args:
+        REVISION: ${REVISION:-local}
+    image: orders-train:local
+    volumes:
+      - models:/models
+
+  api:
+    build:
+      context: ..
+      dockerfile: HW_8/serve.Dockerfile
+    image: orders-api:local
+    depends_on:
+      train:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - models:/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  models:

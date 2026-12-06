@@ -1,0 +1,20 @@
+[project]
+name = "hw-9"
+version = "0.1.0"
+description = "Docker Compose API checks"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "requests",
+]
+
+[dependency-groups]
+dev = ["ruff", "pytest"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+link-mode = "copy"
+
+[tool.pytest.ini_options]
+markers = ["live"]
+addopts = "-m 'not live'"

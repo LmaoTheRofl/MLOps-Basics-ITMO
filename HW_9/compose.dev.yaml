@@ -1,0 +1,5 @@
+services:
+  api:
+    volumes:
+      - ../HW_8/src:/app/HW_8/src:ro
+    command: ["uvicorn", "hw_8.api:create_app", "--factory", "--host", "0.0.0.0", "--reload", "--reload-dir", "src"]
