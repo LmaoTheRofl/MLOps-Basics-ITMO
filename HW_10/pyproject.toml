@@ -1,0 +1,17 @@
+[project]
+name = "hw-10"
+version = "0.1.0"
+description = "Kubernetes rollout checks"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kubernetes-validate",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = ["ruff", "pytest"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+link-mode = "copy"

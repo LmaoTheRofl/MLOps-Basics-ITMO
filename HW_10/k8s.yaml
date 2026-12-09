@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sales
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: sales
+  template:
+    metadata:
+      labels:
+        app: sales
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: orders-api:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 4
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          env:
+            - name: MODEL_VERSION
+              value: v1
+            - name: MODEL_PATH
+              value: /models/v1.onnx
+      volumes:
+        - name: models
+          configMap:
+            name: sales-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sales
+spec:
+  selector:
+    app: sales
+  ports:
+    - port: 80
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: client
+      image: orders-api:local
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+  restartPolicy: Never
