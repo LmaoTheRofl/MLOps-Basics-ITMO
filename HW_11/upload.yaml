@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload
+spec:
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: copy
+          image: orders-api:local
+          imagePullPolicy: Never
+          command: ["cp", "/source/sales.onnx", "/models/sales.onnx"]
+          volumeMounts:
+            - {name: seed, mountPath: /source, readOnly: true}
+            - {name: target, mountPath: /models}
+      volumes:
+        - name: seed
+          configMap:
+            name: initial-model
+        - name: target
+          persistentVolumeClaim:
+            claimName: sales-volume

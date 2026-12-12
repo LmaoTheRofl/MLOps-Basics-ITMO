@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sales
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: sales
+  template:
+    metadata:
+      labels:
+        app: sales
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: orders-secure:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          envFrom:
+            - configMapRef:
+                name: settings
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sales-key
+                  key: token
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: sales-volume
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sales
+spec:
+  selector:
+    app: sales
+  ports:
+    - port: 80
+      targetPort: 8000
