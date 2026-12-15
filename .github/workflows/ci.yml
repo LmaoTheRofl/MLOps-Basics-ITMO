@@ -1,0 +1,152 @@
+name: Sales CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - working-directory: HW_12
+        run: |
+          uv sync --locked
+          uv run actionlint ../.github/workflows/ci.yml
+          uv run bash lint.sh
+          uv run ty check report.py
+
+  tests:
+    needs: lint
+    strategy:
+      matrix:
+        level: [unit, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - working-directory: HW_4
+        run: |
+          uv sync --locked
+          uv run pytest -m ${{ matrix.level }} --no-cov
+
+  e2e:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - working-directory: HW_4
+        run: uv run --locked pytest -m e2e --no-cov
+
+  slow:
+    needs: lint
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - working-directory: HW_4
+        run: uv run --locked pytest -m slow --no-cov
+      - working-directory: HW_8
+        run: |
+          uv run --locked python train.py
+          uv run --locked pytest
+
+  compatibility:
+    needs: lint
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - working-directory: HW_12
+        run: uv run --locked --python ${{ matrix.python }} pytest
+
+  coverage:
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - working-directory: HW_4
+        run: uv run --locked pytest --cov-report=xml
+      - uses: actions/upload-artifact@v6
+        with:
+          name: coverage
+          path: HW_4/coverage.xml
+          if-no-files-found: error
+
+  pipeline:
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - uses: actions/cache@v5
+        with:
+          path: HW_6/.dvc/cache
+          key: sales-${{ runner.os }}-${{ hashFiles('HW_6/dvc.lock') }}
+      - working-directory: HW_6
+        run: |
+          uv sync --locked
+          uv run dvc repro
+          uv run dvc plots show
+          uv run dvc metrics show
+      - uses: actions/upload-artifact@v6
+        with:
+          name: validation
+          path: |
+            HW_6/results/metrics.json
+            HW_6/dvc_plots/
+          if-no-files-found: error
+
+  report:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: validation
+      - run: python HW_12/report.py results/metrics.json
+
+  release-check:
+    needs: [coverage, compatibility, report, slow]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: validation
+      - run: python HW_12/report.py results/metrics.json --check

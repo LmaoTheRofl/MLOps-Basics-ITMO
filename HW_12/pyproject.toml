@@ -1,0 +1,16 @@
+[project]
+name = "hw-12"
+version = "0.1.0"
+description = "Continuous integration and validation"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+
+]
+
+[dependency-groups]
+dev = ["ruff", "pytest", "ty", "actionlint-py"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+link-mode = "copy"
