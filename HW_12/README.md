@@ -12,4 +12,6 @@ uv run python report.py ../HW_6/results/metrics.json --check
 ```
 
 Матрица тестов отчёта — Ubuntu и Windows, Python 3.12 и 3.13.
-Порог покрытия модели 85%. Для push в `main` задан учебный порог RMSE 100 ₽.
+Порог покрытия модели 85%. Порог RMSE 100 ₽.
+
+Прикреплены скрин GitHub Actions и архивы. 
