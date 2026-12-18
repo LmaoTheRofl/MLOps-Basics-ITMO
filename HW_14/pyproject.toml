@@ -1,0 +1,16 @@
+[project]
+name = "hw-14"
+version = "0.1.0"
+description = "Helm release of the sales service"
+requires-python = ">=3.12,<3.13"
+dependencies = ["hw-13"]
+
+[dependency-groups]
+dev = ["ruff", "pytest"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+link-mode = "copy"
+
+[tool.uv.sources]
+hw-13 = { path = "../HW_13" }

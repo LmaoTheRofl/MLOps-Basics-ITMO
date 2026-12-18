@@ -1,0 +1,23 @@
+replicas: 2
+image:
+  repository: orders-secure
+  tag: local
+  pullPolicy: Never
+service:
+  port: 80
+maxBatch: 16
+secretName: sales-key
+storage:
+  size: 64Mi
+  initialModel: initial-model
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+quota:
+  pods: 4
+  cpu: "2"
+  memory: 1Gi
