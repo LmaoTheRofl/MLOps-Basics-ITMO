@@ -1,0 +1,16 @@
+[project]
+name = "hw-15"
+version = "0.1.0"
+description = "Daily sales ETL in Apache Airflow"
+requires-python = ">=3.12,<3.13"
+dependencies = ["apache-airflow==2.11.0"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["dags"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+link-mode = "copy"
