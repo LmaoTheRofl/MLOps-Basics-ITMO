@@ -1,0 +1,17 @@
+[project]
+name = "hw-13"
+version = "0.1.0"
+description = "CI and Kubernetes integration checks"
+requires-python = ">=3.12,<3.13"
+dependencies = ["requests"]
+
+[dependency-groups]
+dev = ["ruff", "pytest"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+link-mode = "copy"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"

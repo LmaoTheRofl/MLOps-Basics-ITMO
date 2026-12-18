@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -96,12 +100,51 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "HW_*/uv.lock"
       - working-directory: HW_4
-        run: uv run --locked pytest --cov-report=xml
+        run: uv run --locked pytest --cov-report=xml --junitxml=junit.xml
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: coverage
-          path: HW_4/coverage.xml
+          path: |
+            HW_4/coverage.xml
+            HW_4/junit.xml
           if-no-files-found: error
+
+  containers:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: HW_13
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "HW_*/uv.lock"
+      - name: Check Compose and build serving images
+        run: bash images.sh
+      - name: Export ONNX
+        working-directory: HW_8
+        run: uv run --locked python train.py
+      - name: Start kind
+        run: |
+          uv sync --locked
+          curl --retry 3 -fsSL https://kind.sigs.k8s.io/dl/v0.31.0/kind-linux-amd64 -o .venv/bin/kind
+          echo "eb244cbafcc157dff60cf68693c14c9a75c4e6e6fedaf9cd71c58117cb93e3fa  .venv/bin/kind" | sha256sum -c -
+          chmod +x .venv/bin/kind
+          bash cluster.sh
+      - name: Check configuration, storage and quota
+        run: uv run --locked pytest -q --junitxml=reports/kubernetes.xml
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: kubernetes
+          path: HW_13/reports/kubernetes.xml
+      - name: Remove kind
+        if: always() && hashFiles('HW_13/.venv/kubeconfig') != ''
+        run: .venv/bin/kind delete cluster --name sales-ci --kubeconfig .venv/kubeconfig
 
   pipeline:
     needs: e2e
@@ -141,7 +184,7 @@ jobs:
       - run: python HW_12/report.py results/metrics.json
 
   release-check:
-    needs: [coverage, compatibility, report, slow]
+    needs: [coverage, compatibility, report, slow, containers]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
